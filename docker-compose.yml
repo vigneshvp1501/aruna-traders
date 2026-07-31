@@ -6,15 +6,15 @@ services:
     container_name: aruna_postgres
     restart: always
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-aruna_traders}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: vicky@123
+      POSTGRES_DB: aruna_traders_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-aruna_traders}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aruna_traders_db"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,15 +27,12 @@ services:
     restart: always
     ports:
       - "5000:5000"
+    env_file:
+      - ./backend/.env
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-aruna_traders}?schema=public
-      - JWT_SECRET=${JWT_SECRET:-your_super_secret_jwt_key_here}
-      - JWT_EXPIRES_IN=15m
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-your_super_secret_refresh_key_here}
-      - JWT_REFRESH_EXPIRES_IN=7d
-      - COOKIE_SECRET=${COOKIE_SECRET:-your_cookie_secret}
+      - DATABASE_URL=postgresql://postgres:vicky%40123@db:5432/aruna_traders_db?schema=public
       - FRONTEND_URL=http://localhost
     depends_on:
       db:
